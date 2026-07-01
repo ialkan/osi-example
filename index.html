@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encapsulation &amp; Decapsulation — SOC Analyst Tutorial</title>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.31.0/tabler-icons.min.css">
+<style>
+:root{
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-mono:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  --radius:8px;
+  --page-bg:#f4f5f3;--surface-1:#ececea;--surface-2:#ffffff;
+  --text-primary:#20201e;--text-secondary:#5f5e5a;--text-muted:#8a897f;
+  --border:rgba(0,0,0,.10);--border-strong:rgba(0,0,0,.18);
+  --text-accent:#185fa5;--bg-accent:#e6f1fb;--border-accent:#85b7eb;--fill-success:#1d9e75;
+  --text-success:#0f6e56;--bg-success:#e1f5ee;--border-success:#5dcaa5;
+  --text-warning:#8a5a00;--bg-warning:#fbeecd;
+  --text-danger:#a32d2d;--bg-danger:#fcebeb;
+}
+[data-mode="dark"]{
+  --page-bg:#1c1d22;--surface-1:#26272d;--surface-2:#2f3037;
+  --text-primary:#eceef2;--text-secondary:#b1b4bd;--text-muted:#83868f;
+  --border:rgba(255,255,255,.12);--border-strong:rgba(255,255,255,.22);
+  --text-accent:#85b7eb;--bg-accent:#0c3055;--border-accent:#185fa5;--fill-success:#1d9e75;
+  --text-success:#5dcaa5;--bg-success:#0a3b30;--border-success:#0f6e56;
+  --text-warning:#f0c46a;--bg-warning:#4a3510;
+  --text-danger:#f09595;--bg-danger:#4a1a1a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page-bg);color:var(--text-primary);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto;padding:30px 20px 60px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+h1{font-size:25px;font-weight:500;margin:0;letter-spacing:-.01em}
+.sub{font-size:14px;color:var(--text-secondary);margin:6px 0 22px;max-width:70ch;line-height:1.55}
+.theme-btn{flex:none;height:38px;width:38px;border-radius:var(--radius);border:.5px solid var(--border-strong);background:transparent;color:var(--text-primary);cursor:pointer;font-size:18px;display:inline-flex;align-items:center;justify-content:center}
+.theme-btn:hover{background:var(--surface-1)}
+.tabbar{display:flex;gap:6px;border-bottom:.5px solid var(--border);margin-bottom:20px}
+.tab{padding:10px 16px;border:none;background:transparent;color:var(--text-secondary);font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--text-primary)}
+.tab.on{color:var(--text-accent);border-bottom-color:var(--text-accent)}
+.panel{display:none}.panel.on{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.ribbon{display:flex;gap:4px;margin-bottom:12px}
+.rc{flex:1;text-align:center;padding:7px 2px;border-radius:6px;border:.5px solid var(--border);background:var(--surface-1);transition:all .2s}
+.rc b{display:block;font-size:13px;font-weight:500;color:var(--text-secondary);line-height:1}
+.rc small{font-size:10px;color:var(--text-muted)}
+.rc.act{border-color:var(--border-accent);background:var(--bg-accent)}
+.rc.act b,.rc.act small{color:var(--text-accent)}
+.rc.act.up{border-color:var(--border-success);background:var(--bg-success)}
+.rc.act.up b,.rc.act.up small{color:var(--text-success)}
+.ctx{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12.5px;color:var(--text-secondary);flex-wrap:wrap}
+.pill{padding:3px 9px;border-radius:6px;background:var(--surface-1);border:.5px solid var(--border);font-weight:500;color:var(--text-primary)}
+.dir{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;font-weight:500}
+.dir.enc{background:var(--bg-accent);color:var(--text-accent)}
+.dir.wire{background:var(--bg-warning);color:var(--text-warning)}
+.dir.dec{background:var(--bg-success);color:var(--text-success)}
+.flow{margin-left:auto;font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted)}
+.wlabel{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:6px}
+#anim .wire{display:flex;gap:3px;align-items:stretch;min-height:62px;margin-bottom:5px}
+#anim .blk{flex:1;min-width:0;border-radius:6px;padding:9px 6px 8px;border:1.5px solid transparent;border-top-width:3px;display:flex;flex-direction:column;justify-content:center;transition:all .2s;overflow:hidden}
+#anim .blk b{font-size:12.5px;font-weight:500;line-height:1.15;white-space:nowrap}
+#anim .blk small{font-size:10.5px;line-height:1.2;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#anim .blk.dim{opacity:.42}
+#anim .blk.act{border-color:currentColor}
+.bitstrip{flex:1;border-radius:6px;background:#0C447C;color:#B5D4F4;font-family:var(--font-mono);font-size:15px;letter-spacing:2px;display:flex;align-items:center;padding:0 12px;overflow:hidden;white-space:nowrap;border-top:3px solid #85B7EB}
+.inspecting{font-size:11.5px;color:var(--text-muted);margin-bottom:14px;min-height:16px}
+.inspecting b{color:var(--text-primary);font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.pane{background:var(--surface-1);border-radius:12px;padding:12px 14px}
+.ph{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:8px}
+.frow{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:12.5px}
+.fk{color:var(--text-secondary);white-space:nowrap}
+.fv{font-family:var(--font-mono);color:var(--text-primary);text-align:right;overflow:hidden;text-overflow:ellipsis}
+.srow{display:flex;gap:8px;padding:4px 0;font-size:12.5px;line-height:1.45}
+.stag{flex:none;font-size:10px;font-weight:500;padding:2px 7px;border-radius:5px;height:fit-content;text-transform:uppercase;letter-spacing:.03em}
+.stag.i{background:var(--bg-accent);color:var(--text-accent)}
+.stag.c{background:var(--bg-success);color:var(--text-success)}
+.stag.w{background:var(--bg-danger);color:var(--text-danger)}
+.srow span{color:var(--text-secondary)}
+.cap-t{font-size:14.5px;font-weight:500;color:var(--text-primary);margin-bottom:2px}
+.cap-d{font-size:13px;color:var(--text-secondary);line-height:1.5;min-height:38px}
+.osi-prog{display:flex;gap:3px;margin:14px 0}
+.osi-prog i{flex:1;height:4px;border-radius:2px;background:var(--border)}
+.osi-prog i.on{background:var(--text-accent)}
+.osi-prog i.on.up{background:var(--fill-success)}
+.ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.b{height:38px;padding:0 14px;border-radius:var(--radius);border:.5px solid var(--border-strong);background:transparent;color:var(--text-primary);font-size:13px;font-weight:500;font-family:inherit;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.b:hover{background:var(--surface-1)}.b:active{transform:scale(.97)}.b.icn{padding:0;width:38px;justify-content:center}
+.b.pri{border-color:var(--border-accent);background:var(--bg-accent);color:var(--text-accent)}
+.b.on{border-color:var(--border-success);background:var(--bg-success);color:var(--text-success)}
+.b[disabled]{opacity:.4;cursor:not-allowed}
+.sp{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
+.sp select{height:32px;border-radius:6px;border:.5px solid var(--border-strong);background:var(--surface-2);color:var(--text-primary);padding:0 6px;font-family:inherit}
+
+.scn{font-size:13px;color:var(--text-secondary);margin-bottom:16px;line-height:1.6}
+.scn code{font-family:var(--font-mono);color:var(--text-primary);font-size:12px;background:var(--surface-1);padding:1px 5px;border-radius:4px}
+.row{display:flex;align-items:stretch;gap:12px;margin-bottom:9px}
+.rlab{flex:none;width:126px;padding-top:2px}
+.rlab b{display:block;font-size:14px;font-weight:500;color:var(--text-primary);line-height:1.2}
+.rlab small{font-size:11px;color:var(--text-muted)}
+.rlab .sz{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)}
+.bar{flex:1;display:flex;gap:3px;min-width:0}
+#ex .blk{border-radius:6px;border:1.5px solid transparent;border-top-width:3px;padding:8px 7px 7px;min-width:0;cursor:pointer;transition:transform .1s;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+#ex .blk:hover{transform:translateY(-1px)}
+#ex .blk b{font-size:12px;font-weight:500;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ex .blk small{font-family:var(--font-mono);font-size:10px;opacity:.85;white-space:nowrap;display:block}
+#ex .blk.inherit{opacity:.5}
+#ex .blk.sel{outline:2px solid var(--text-accent);outline-offset:1px}
+.detail{margin-top:16px;background:var(--surface-1);border-radius:12px;padding:14px 16px}
+.dhead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px;gap:10px}
+.dhead b{font-size:14.5px;font-weight:500}
+.dhead .dsz{font-family:var(--font-mono);font-size:12px;color:var(--text-muted)}
+.ftab{width:100%;border-collapse:collapse}
+.ftab td{padding:4px 0;font-size:12.5px;vertical-align:top;border-bottom:.5px solid var(--border)}
+.ftab tr:last-child td{border-bottom:none}
+.ftab .k{color:var(--text-secondary);white-space:nowrap;padding-right:12px}
+.ftab .v{font-family:var(--font-mono);color:var(--text-primary);width:99%}
+.ftab .l{font-family:var(--font-mono);color:var(--text-muted);text-align:right;white-space:nowrap;padding-left:12px}
+.raw{font-family:var(--font-mono);font-size:12.5px;color:var(--text-primary);line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.hexbox{margin-top:14px;padding:11px 13px;background:#0C447C;border-radius:10px}
+.hexbox .wl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#85B7EB;margin-bottom:5px}
+.hexbox .hex{font-family:var(--font-mono);font-size:12.5px;color:#B5D4F4;line-height:1.5;word-break:break-all}
+.note{font-size:11.5px;color:var(--text-muted);margin-top:12px;line-height:1.55}
+footer{margin-top:30px;padding-top:16px;border-top:.5px solid var(--border);font-size:12.5px;color:var(--text-muted);line-height:1.6}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.rlab{width:96px}.flow{width:100%;margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Encapsulation &amp; decapsulation</h1>
+    </div>
+    <button class="theme-btn" id="theme" aria-label="Toggle dark mode"><i class="ti ti-moon"></i></button>
+  </header>
+  <p class="sub">A SOC analyst walkthrough of how one HTTP request is wrapped in TCP, IP, and Ethernet headers on the way out, sent as bits, and unwrapped layer by layer at the server — with the real header fields and what to inspect at each layer. Turn on the <i class="ti ti-volume" style="vertical-align:-2px"></i> speaker to hear each step narrated.</p>
+
+  <div class="tabbar">
+    <button class="tab on" data-tab="anim">Packet journey</button>
+    <button class="tab" data-tab="ex">Worked example</button>
+  </div>
+
+  <div class="panel on" id="anim">
+    <div class="ribbon" id="ribbon"></div>
+    <div class="ctx">
+      <span class="dir" id="dir"></span>
+      <span class="pill" id="pdu"></span>
+      <span>TCP/IP: <b id="tcpip" style="color:var(--text-primary);font-weight:500"></b></span>
+      <span class="flow">10.0.2.15:49721 &rarr; 93.184.216.34:80</span>
+    </div>
+    <div class="wlabel" id="wlabel"></div>
+    <div class="wire" id="awire"></div>
+    <div class="inspecting" id="insp"></div>
+    <div class="grid2">
+      <div class="pane"><div class="ph" id="fhdr">Header fields</div><div id="fields"></div></div>
+      <div class="pane"><div class="ph">SOC analyst notes</div><div id="socn"></div></div>
+    </div>
+    <div class="cap"><div class="cap-t" id="ct"></div><div class="cap-d" id="cd"></div></div>
+    <div class="osi-prog" id="prog"></div>
+    <div class="ctrl">
+      <button class="b pri" id="play"><i class="ti ti-player-play" aria-hidden="true"></i><span id="pl">Play</span></button>
+      <button class="b icn" id="narrate" aria-label="Toggle narration" title="Read each step aloud"><i class="ti ti-volume-off"></i></button>
+      <button class="b icn" id="prev" aria-label="Previous"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+      <button class="b icn" id="next" aria-label="Next"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+      <button class="b icn" id="reset" aria-label="Restart"><i class="ti ti-refresh" aria-hidden="true"></i></button>
+      <label class="sp">Speed
+        <select id="speed"><option value="3400">0.5&times;</option><option value="2200" selected>1&times;</option><option value="1300">2&times;</option></select>
+      </label>
+    </div>
+  </div>
+
+  <div class="panel" id="ex">
+    <div class="scn">Scenario: client <code>10.0.2.15</code> (<code>08:00:27:1a:2b:3c</code>) requests <code>GET /login</code> from <code>example.com</code> at <code>93.184.216.34:80</code>. The gateway MAC is <code>52:54:00:12:35:00</code>. Each layer prepends its header — click any block to see its fields.</div>
+    <div id="rows"></div>
+    <div class="detail" id="detail"></div>
+    <div class="hexbox">
+      <div class="wl">Layer 1 &middot; on the wire — 370 bytes = 2,960 bits (first 16 bytes)</div>
+      <div class="hex">52 54 00 12 35 00 08 00 27 1a 2b 3c 08 00 45 00 &hellip;</div>
+    </div>
+    <div class="note">Sizes are real byte counts; block widths are not to scale. Total L2–L4 overhead here is 58 bytes on top of 312 bytes of application data — a concrete lead-in to MTU and fragmentation.</div>
+  </div>
+
+  <footer>
+    Each header carries a "next protocol" field (EtherType 0x0800 &rarr; IP Protocol 6 &rarr; TCP Dst Port 80) that tells the receiving layer who to hand the payload to — the mechanism that makes decapsulation deterministic. Layer 2 addressing is link-local and rewritten every hop; Layer 3 addressing is end-to-end.
+  </footer>
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+
+  var BC={
+    HTTP:{bg:"#FAEEDA",tx:"#412402",ac:"#854F0B",name:"HTTP",sub:"payload"},
+    TCP:{bg:"#EEEDFE",tx:"#26215C",ac:"#534AB7",name:"TCP",sub:"segment hdr"},
+    IP:{bg:"#E6F1FB",tx:"#0C447C",ac:"#185FA5",name:"IPv4",sub:"packet hdr"},
+    ETH:{bg:"#EAF3DE",tx:"#173404",ac:"#3B6D11",name:"Ethernet II",sub:"frame hdr"},
+    FCS:{bg:"#F1EFE8",tx:"#2C2C2A",ac:"#5F5E5A",name:"FCS",sub:"trailer"}
+  };
+  var LAY=[["7","App"],["6","Pres"],["5","Sess"],["4","Trans"],["3","Net"],["2","Link"],["1","Phys"]];
+  var W=["ETH","IP","TCP","HTTP","FCS"];
+  function F(k,v){return[k,v]}
+  var STEPS=[
+    {osi:0,dir:"enc",tcpip:"Application (5–7)",pdu:"PDU: data",blocks:["HTTP"],act:"HTTP",
+     fh:"HTTP request",fields:[F("Method","GET"),F("URI","/login"),F("Host","example.com"),F("User-Agent","Mozilla/5.0 …"),F("Body len","312 bytes")],
+     soc:[["i","Inspect","URI, method, Host, User-Agent, cookies, request body."],["c","Controls","WAF, forward proxy, L7 IDS/IPS signatures."],["w","Watch for","SQLi/XSS payloads, odd User-Agents, C2 beacon URIs, DGA hosts."]],
+     t:"Layer 7 — application data is created",d:"The client builds the HTTP request. Over port 443 this L7 payload would be TLS-encrypted, so you would pivot to JA3, SNI, and certificate metadata instead."},
+    {osi:3,dir:"enc",tcpip:"Transport (4)",pdu:"PDU: segment",blocks:["TCP","HTTP"],act:"TCP",
+     fh:"TCP header (+20 bytes)",fields:[F("Src port","49721"),F("Dst port","80"),F("Seq","0x8f2a1c04"),F("Flags","PSH, ACK"),F("Window","64240")],
+     soc:[["i","Inspect","Ports, flags, seq/ack, window size."],["c","Controls","Stateful firewall, IDS/IPS stream reassembly."],["w","Watch for","SYN floods, port scans, unexpected destination ports, RST storms."]],
+     t:"Layer 4 — TCP header is prepended",d:"Transport adds ports so the segment reaches the right service, plus sequence and acknowledgment numbers for ordered, reliable delivery. Ports are your first triage signal in a capture."},
+    {osi:4,dir:"enc",tcpip:"Internet (3)",pdu:"PDU: packet",blocks:["IP","TCP","HTTP"],act:"IP",
+     fh:"IPv4 header (+20 bytes)",fields:[F("Version","4  IHL 20B"),F("TTL","64"),F("Protocol","6 (TCP)"),F("Src IP","10.0.2.15"),F("Dst IP","93.184.216.34"),F("Flags","DF")],
+     soc:[["i","Inspect","Source and destination IP, TTL, protocol, fragmentation."],["c","Controls","L3 firewall and ACLs, routing, NetFlow, IP reputation and geo."],["w","Watch for","Low-reputation or spoofed IPs, TTL anomalies, abnormal fragmentation."]],
+     t:"Layer 3 — IP header is prepended",d:"Network adds the end-to-end source and destination IPs. These stay constant across the whole path — the anchor for flow records and reputation lookups."},
+    {osi:5,dir:"enc",tcpip:"Link (1–2)",pdu:"PDU: frame",blocks:["ETH","IP","TCP","HTTP","FCS"],act:"ETH",
+     fh:"Ethernet II header + FCS",fields:[F("Dst MAC","52:54:00:12:35:00"),F("Src MAC","08:00:27:ab:cd:ef"),F("EtherType","0x0800 (IPv4)"),F("FCS","0x1a2b3c4d")],
+     soc:[["i","Inspect","MAC addresses, EtherType, VLAN tag."],["c","Controls","Switch port security, NAC and 802.1X, dynamic ARP inspection."],["w","Watch for","ARP spoofing, MAC flooding, rogue devices. MACs are link-local only."]],
+     t:"Layer 2 — Ethernet frame is built",d:"The destination MAC is the gateway, not the server, because the destination is off-subnet. The FCS trailer lets the receiver drop corrupted frames."},
+    {osi:6,dir:"enc",tcpip:"Link (1)",pdu:"PDU: bits",blocks:null,act:"BITS",
+     fh:"Physical encoding",fields:[F("Medium","copper / fiber / RF"),F("Encoding","line code → symbols"),F("Rate","1 Gbps")],
+     soc:[["i","Inspect","This is where capture happens — a TAP or SPAN mirror port."],["c","Controls","Physical security, media access."],["w","Watch for","No TAP means no visibility. Your monitoring starts here."]],
+     t:"Layer 1 — frame is serialized to bits",d:"The frame becomes signals on the wire. A network TAP or SPAN port copies these bits — everything your sensors see originates at this layer."},
+    {osi:6,dir:"wire",tcpip:"Forwarding",pdu:"in transit",blocks:["ETH","IP","TCP","HTTP","FCS"],act:"ETH",
+     fh:"Per-hop rewrite",fields:[F("Src/Dst IP","unchanged end-to-end"),F("Src/Dst MAC","rewritten each hop"),F("TTL","decremented per router")],
+     soc:[["i","Inspect","The IP pair is stable; the MAC pair changes at every router."],["c","Controls","Router ACLs, segmentation, inter-VLAN firewalls."],["w","Watch for","TTL delta reveals hop count; unexpected TTLs can signal spoofing or evasion."]],
+     t:"On the wire — routed hop by hop",d:"Each router strips L2, decrements the IP TTL, and re-frames toward the next hop. Layer 2 is local; Layer 3 is end-to-end — a core mental model for reading captures."},
+    {osi:5,dir:"dec",tcpip:"Link (1–2)",pdu:"PDU: frame",blocks:["ETH","IP","TCP","HTTP","FCS"],act:"ETH",
+     fh:"Frame received",fields:[F("FCS check","valid → keep"),F("Dst MAC","matches NIC"),F("EtherType","0x0800 → hand to IP")],
+     soc:[["i","Inspect","The NIC verifies the FCS; failed frames are dropped silently."],["c","Controls","Host NIC, endpoint sensor, NDR at the collection point."],["w","Watch for","Bad-FCS drops never reach upper layers — gaps in host logs can hide here."]],
+     t:"Server L1 to L2 — bits reassembled, Ethernet stripped",d:"The NIC rebuilds the frame, checks the FCS, confirms the destination MAC, then removes the Ethernet header and passes the packet up."},
+    {osi:4,dir:"dec",tcpip:"Internet (3)",pdu:"PDU: packet",blocks:["IP","TCP","HTTP"],act:"IP",
+     fh:"IP header removed",fields:[F("Dst IP","matches host"),F("Protocol","6 → hand to TCP"),F("Fragments","reassembled")],
+     soc:[["i","Inspect","Destination check, header validation, fragment reassembly."],["c","Controls","Host firewall, IDS fragment reassembly engine."],["w","Watch for","Overlapping or tiny fragments — a classic IDS evasion where target and sensor disagree."]],
+     t:"Server L3 — IP header stripped",d:"The host confirms it is the destination and reassembles any fragments. Fragmentation handling is a well-known evasion battleground for IDS."},
+    {osi:3,dir:"dec",tcpip:"Transport (4)",pdu:"PDU: segment",blocks:["TCP","HTTP"],act:"TCP",
+     fh:"TCP header removed",fields:[F("Dst port","80 → web service"),F("Seq","ordered reassembly"),F("Flags","PSH → deliver now")],
+     soc:[["i","Inspect","Port-to-service mapping and byte-stream reassembly."],["c","Controls","Stream-based IDS/IPS, socket ACLs."],["w","Watch for","Overlapping segments and out-of-order data used to evade signatures."]],
+     t:"Server L4 — TCP header stripped",d:"TCP reassembles the byte stream in sequence order and hands it to the process bound on port 80. This is where stream-based detection operates."},
+    {osi:0,dir:"dec",tcpip:"Application (5–7)",pdu:"PDU: data",blocks:["HTTP"],act:"HTTP",
+     fh:"HTTP delivered",fields:[F("Method","GET"),F("URI","/login"),F("Host","example.com"),F("Status","→ 200 / 302")],
+     soc:[["i","Inspect","The full request is now visible to the app, WAF, and access logs."],["c","Controls","WAF, application logging, RASP."],["w","Watch for","Auth abuse and credential stuffing on /login, anomalous request rates."]],
+     t:"Server L7 — request delivered to the application",d:"Decapsulation is complete: the original HTTP request reaches the web server. Each layer was opened only by its peer layer — the essence of the model."}
+  ];
+
+  var idx=0,timer=null,playing=false,narrate=false,speakGen=0;
+  var canSpeak=('speechSynthesis' in window);
+  LAY.forEach(function(l){var c=document.createElement("div");c.className="rc";c.innerHTML="<b>"+l[0]+"</b><small>"+l[1]+"</small>";$("ribbon").appendChild(c)});
+  STEPS.forEach(function(){$("prog").appendChild(document.createElement("i"))});
+
+  function draw(){
+    var s=STEPS[idx],up=(s.dir==="dec");
+    Array.prototype.forEach.call($("ribbon").children,function(c,i){c.className="rc"+(i===s.osi?(" act"+(up?" up":"")):"")});
+    var dm={enc:["enc","ti-arrow-down","Encapsulation"],wire:["wire","ti-arrow-right","Transmission"],dec:["dec","ti-arrow-up","Decapsulation"]}[s.dir];
+    $("dir").className="dir "+dm[0];$("dir").innerHTML='<i class="ti '+dm[1]+'" aria-hidden="true"></i>'+dm[2];
+    $("pdu").textContent=s.pdu;$("tcpip").textContent=s.tcpip;
+    $("wlabel").textContent=s.dir==="enc"?"Frame being built — headers prepended":(s.dir==="wire"?"Frame on the wire — L2/L3 forwarding":"Frame received — headers stripped");
+    var w="";
+    if(!s.blocks){w='<div class="bitstrip">01000111 01000101 01010100 00100000 00101111 …</div>';}
+    else{W.forEach(function(k){if(s.blocks.indexOf(k)<0)return;var c=BC[k],on=(k===s.act);
+      w+='<div class="blk'+(on?" act":" dim")+'" style="background:'+c.bg+';color:'+c.ac+';flex:'+(k==="HTTP"?3.2:(k==="FCS"?0.7:(k==="ETH"?1.5:2)))+'">'
+        +'<b style="color:'+c.tx+'">'+c.name+'</b><small>'+c.sub+'</small></div>';});}
+    $("awire").innerHTML=w;
+    var an=s.act==="BITS"?"physical bits (Layer 1)":(BC[s.act]?BC[s.act].name+" header":"");
+    $("insp").innerHTML=s.dir==="dec"?'Stripping: <b>'+an+'</b>':(s.dir==="wire"?'Forwarding frame — MACs rewritten, TTL decremented':'Adding: <b>'+an+'</b>');
+    $("fhdr").textContent=s.fh;
+    $("fields").innerHTML=s.fields.map(function(f){return '<div class="frow"><span class="fk">'+f[0]+'</span><span class="fv">'+f[1]+'</span></div>'}).join("");
+    $("socn").innerHTML=s.soc.map(function(r){return '<div class="srow"><span class="stag '+r[0]+'">'+r[1]+'</span><span>'+r[2]+'</span></div>'}).join("");
+    $("ct").textContent=s.t;$("cd").textContent=s.d;
+    Array.prototype.forEach.call($("prog").children,function(p,i){p.className=(i<=idx?"on"+(STEPS[i].dir==="dec"?" up":""):"")});
+  }
+  function speak(){
+    if(!canSpeak||!narrate)return;
+    speechSynthesis.cancel();
+    var s=STEPS[idx],watch="";
+    s.soc.forEach(function(r){if(r[0]==="w")watch=" Analyst watch: "+r[2]});
+    var sp=+$("speed").value,u=new SpeechSynthesisUtterance(s.t+". "+s.d+watch);
+    u.rate=sp>=3000?0.9:(sp<=1400?1.2:1.0);
+    var g=++speakGen;u.onend=function(){if(g===speakGen)onNarrationEnd()};
+    speechSynthesis.speak(u);
+  }
+  function cancelSpeech(){if(canSpeak){speakGen++;speechSynthesis.cancel()}}
+  function onNarrationEnd(){if(!playing||!narrate)return;if(idx>=STEPS.length-1){pause();return}idx++;draw();speak()}
+  function go(n){idx=(n+STEPS.length)%STEPS.length;draw();if(narrate)speak()}
+  function step(){if(idx>=STEPS.length-1){pause();return}go(idx+1)}
+  function play(){playing=true;$("pl").textContent="Pause";$("play").querySelector("i").className="ti ti-player-pause";clearInterval(timer);if(idx>=STEPS.length-1){idx=0;draw()}if(narrate){speak()}else{timer=setInterval(step,+$("speed").value)}}
+  function pause(){playing=false;$("pl").textContent="Play";$("play").querySelector("i").className="ti ti-player-play";clearInterval(timer);cancelSpeech()}
+  $("play").onclick=function(){playing?pause():play()};
+  $("next").onclick=function(){pause();go(idx+1)};
+  $("prev").onclick=function(){pause();go(idx-1)};
+  $("reset").onclick=function(){pause();go(0)};
+  $("speed").onchange=function(){if(playing)play()};
+  var nb=$("narrate");
+  if(!canSpeak){nb.disabled=true;nb.title="Voice not supported in this browser"}
+  nb.onclick=function(){if(!canSpeak)return;narrate=!narrate;nb.className="b icn"+(narrate?" on":"");nb.querySelector("i").className="ti "+(narrate?"ti-volume":"ti-volume-off");
+    if(narrate){if(playing){clearInterval(timer)}speak()}else{cancelSpeech();if(playing)timer=setInterval(step,+$("speed").value)}};
+  draw();
+
+  var EBC={
+    HTTP:{bg:"#FAEEDA",tx:"#412402",ac:"#854F0B",name:"HTTP data",w:3.4},
+    TCP:{bg:"#EEEDFE",tx:"#26215C",ac:"#534AB7",name:"TCP hdr",w:1.7},
+    IP:{bg:"#E6F1FB",tx:"#0C447C",ac:"#185FA5",name:"IPv4 hdr",w:1.7},
+    ETH:{bg:"#EAF3DE",tx:"#173404",ac:"#3B6D11",name:"Eth hdr",w:1.2},
+    FCS:{bg:"#F1EFE8",tx:"#2C2C2A",ac:"#5F5E5A",name:"FCS",w:0.7}
+  };
+  var EBYTES={HTTP:"312 B",TCP:"20 B",IP:"20 B",ETH:"14 B",FCS:"4 B"};
+  var EROWS=[
+    {pdu:"Data",layer:"L7 · Application",sz:"312 B",blocks:["HTTP"],add:"HTTP"},
+    {pdu:"Segment",layer:"L4 · Transport",sz:"332 B",blocks:["TCP","HTTP"],add:"TCP"},
+    {pdu:"Packet",layer:"L3 · Network",sz:"352 B",blocks:["IP","TCP","HTTP"],add:"IP"},
+    {pdu:"Frame",layer:"L2 · Data link",sz:"370 B",blocks:["ETH","IP","TCP","HTTP","FCS"],add:"ETH"}
+  ];
+  var DET={
+    HTTP:{name:"HTTP request (application data)",sz:"312 bytes",raw:"GET /login HTTP/1.1\nHost: example.com\nUser-Agent: Mozilla/5.0\nAccept: */*\nConnection: keep-alive"},
+    TCP:{name:"TCP header",sz:"20 bytes",fields:[["Source port","49721","2 B"],["Destination port","80  (HTTP)","2 B"],["Sequence number","0x8f2a1c04","4 B"],["Acknowledgment","0x00000000","4 B"],["Data offset · flags","5 · PSH, ACK","2 B"],["Window size","64240","2 B"],["Checksum","0x2f7a","2 B"],["Urgent pointer","0","2 B"]]},
+    IP:{name:"IPv4 header",sz:"20 bytes",fields:[["Version · IHL","4 · 5","1 B"],["DSCP · ECN","0 · 0","1 B"],["Total length","352","2 B"],["Identification","0x1c46","2 B"],["Flags · frag offset","DF · 0","2 B"],["Time to live (TTL)","64","1 B"],["Protocol","6  (TCP)","1 B"],["Header checksum","0xb1e4","2 B"],["Source IP","10.0.2.15","4 B"],["Destination IP","93.184.216.34","4 B"]]},
+    ETH:{name:"Ethernet II header",sz:"14 bytes",fields:[["Destination MAC","52:54:00:12:35:00","6 B"],["Source MAC","08:00:27:1a:2b:3c","6 B"],["EtherType","0x0800  (IPv4)","2 B"]]},
+    FCS:{name:"Frame check sequence",sz:"4 bytes",fields:[["CRC-32","0x9c3e7f21","4 B"]]}
+  };
+  var sel="IP";
+  function drawRows(){
+    $("rows").innerHTML=EROWS.map(function(r){
+      var bar=r.blocks.map(function(k){
+        var c=EBC[k],cls="blk"+(k===r.add?"":" inherit")+(k===sel?" sel":"");
+        return '<div class="'+cls+'" data-k="'+k+'" style="background:'+c.bg+';color:'+c.ac+';flex:'+c.w+'"><b style="color:'+c.tx+'">'+c.name+'</b><small>'+EBYTES[k]+'</small></div>';
+      }).join("");
+      return '<div class="row"><div class="rlab"><b>'+r.pdu+'</b><small>'+r.layer+'</small><br><span class="sz">'+r.sz+'</span></div><div class="bar">'+bar+'</div></div>';
+    }).join("");
+    Array.prototype.forEach.call($("rows").querySelectorAll(".blk"),function(el){el.onclick=function(){sel=el.getAttribute("data-k");drawRows();drawDetail()}});
+  }
+  function drawDetail(){
+    var d=DET[sel],c=EBC[sel];
+    var body=d.raw?'<div class="raw">'+d.raw+'</div>':'<table class="ftab">'+d.fields.map(function(f){return '<tr><td class="k">'+f[0]+'</td><td class="v">'+f[1]+'</td><td class="l">'+f[2]+'</td></tr>'}).join("")+'</table>';
+    $("detail").innerHTML='<div class="dhead"><b style="color:'+c.ac+'">'+d.name+'</b><span class="dsz">'+d.sz+'</span></div>'+body;
+  }
+  drawRows();drawDetail();
+
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){
+    t.onclick=function(){
+      var id=t.getAttribute("data-tab");
+      if(id!=="anim"){pause()}
+      document.querySelectorAll(".tab").forEach(function(x){x.className="tab"+(x===t?" on":"")});
+      document.querySelectorAll(".panel").forEach(function(p){p.className="panel"+(p.id===id?" on":"")});
+    };
+  });
+
+  var th=$("theme");
+  th.onclick=function(){var dark=document.documentElement.getAttribute("data-mode")==="dark";document.documentElement.setAttribute("data-mode",dark?"light":"dark");th.querySelector("i").className="ti "+(dark?"ti-moon":"ti-sun")};
+  window.addEventListener("beforeunload",cancelSpeech);
+})();
+</script>
+</body>
+</html>
